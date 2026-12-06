@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grandma’s Recipe Book</title>
+<style>
+:root { box-sizing: border-box; padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+html { scroll-padding-top: env(safe-area-inset-top, 0px); scroll-behavior: smooth; }
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: Georgia, serif;
+    background: linear-gradient(120deg, #53341f, #a77a50, #593820);
+    color: #4d301d;
+    min-height: 100vh;
+}
+
+header { text-align: center; padding: 30px; color: #fff0d5; }
+header h1 { font-size: 36px; letter-spacing: 3px; }
+header p { margin-top: 10px; font-style: italic; }
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 70px;
+    padding: 40px 20px;
+}
+
+.book-section { perspective: 1500px; text-align: center; }
+
+.book {
+    width: 350px;
+    height: 470px;
+    position: relative;
+    display: flex;
+    transform-style: preserve-3d;
+    box-shadow: 10px 15px 25px #26170e;
+}
+
+.page {
+    width: 50%;
+    height: 100%;
+    background: #f5e8cc;
+    padding: 25px 15px;
+    border: 2px solid #d2b58c;
+    text-align: center;
+}
+.left-page { border-radius: 8px 0 0 8px; }
+.right-page { border-radius: 0 8px 8px 0; }
+.page h2 { margin: 20px 0; color: #784725; }
+.page p { line-height: 1.6; }
+.page ul { text-align: left; padding: 20px; line-height: 2; }
+.food-icon { font-size: 75px; margin: 35px 0; }
+
+.cover {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(135deg, #754729, #432717);
+    border: 8px solid #362014;
+    border-radius: 8px 3px 3px 8px;
+    color: #f5d8a6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transform-origin: left;
+    transition: transform 1.3s ease;
+    backface-visibility: hidden;
+    z-index: 5;
+}
+.cover span { font-size: 50px; }
+.cover h2 {
+    font-size: 19px;
+    padding: 15px 0;
+    border-top: 2px solid #e5c18c;
+    border-bottom: 2px solid #e5c18c;
+    margin: 15px 0;
+}
+.cover p { font-style: italic; font-size: 12px; }
+.cover small { margin-top: 25px; }
+
+#open-book { display: none; }
+#open-book:checked + .book .cover { transform: rotateY(-180deg); }
+
+.close-book {
+    display: inline-block;
+    margin-top: 25px;
+    background: #f0d6a9;
+    padding: 12px 20px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.search-panel {
+    width: 390px;
+    background: #f5e8cc;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 8px 12px 25px #29190e;
+}
+.search-panel h2 { font-size: 28px; margin-bottom: 12px; }
+.search-panel p { margin-bottom: 18px; line-height: 1.5; }
+.search-panel input {
+    width: 100%;
+    padding: 13px;
+    border: 2px solid #a17b50;
+    border-radius: 6px;
+    outline: none;
+    font-size: 15px;
+}
+.note { margin-top: 10px; font-size: 12px; color: #806347; }
+.categories { margin: 15px 0 25px; }
+.categories a {
+    display: inline-block;
+    background: #92623d;
+    color: white;
+    text-decoration: none;
+    padding: 9px 12px;
+    border-radius: 5px;
+    margin: 4px 2px;
+}
+.categories a:hover { background: #b27b4a; }
+.search-panel h3 { margin: 18px 0 10px; }
+
+.recipe-list a {
+    display: block;
+    text-decoration: none;
+    color: #49301f;
+    background: #e5d1ac;
+    padding: 12px;
+    margin: 7px 0;
+    border-radius: 5px;
+    transition: 0.3s;
+}
+.recipe-list a:hover { background: #d0b38a; padding-left: 20px; }
+
+.recipes { max-width: 900px; margin: 40px auto; padding: 20px; }
+.recipe-card {
+    background: #f5e8cc;
+    padding: 30px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 5px 8px 15px #29190e;
+    scroll-margin-top: 20px;
+}
+.recipe-card h2 { color: #784725; margin-bottom: 12px; }
+.recipe-card h3 { margin: 15px 0 8px; }
+.recipe-card ul { padding-left: 25px; line-height: 1.8; }
+.recipe-card p { line-height: 1.7; }
+
+footer { text-align: center; color: #f5e1c1; padding: 25px; }
+
+@media (max-width: 850px) {
+    .container { flex-direction: column; gap: 50px; }
+    .book { width: min(350px, 90vw); }
+    .search-panel { width: min(390px, 95vw); }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Grandma’s Recipe Book</h1>
+    <p>A little taste of home in every page.</p>
+</header>
+
+<main class="container">
+
+    <section class="book-section">
+        <input type="checkbox" id="open-book">
+        <div class="book">
+            <div class="page left-page">
+                <h2>Welcome!</h2>
+                <p>Welcome to Grandma’s kitchen.</p>
+                <div class="food-icon">🍰</div>
+                <p>Discover delicious recipes made with love.</p>
+            </div>
+            <div class="page right-page">
+                <h2>Recipe Collection</h2>
+                <p>Choose your favorite recipe from the collection.</p>
+                <ul>
+                    <li>Breakfast</li>
+                    <li>Desserts</li>
+                    <li>Lunch</li>
+                    <li>Dinner</li>
+                    <li>Drinks</li>
+                </ul>
+            </div>
+            <label for="open-book" class="cover">
+                <span>🍰</span>
+                <h2>GRANDMA’S<br>RECIPE BOOK</h2>
+                <p>Homemade with Love</p>
+                <small>Click to Open</small>
+            </label>
+        </div>
+        <label for="open-book" class="close-book">Open / Close Book</label>
+    </section>
+
+    <section class="search-panel">
+        <h2>Find a Recipe 🍴</h2>
+        <p>Looking for something delicious?</p>
+        <input type="text" placeholder="Search recipes...">
+        <p class="note">Search is a visual placeholder in this HTML/CSS-only version. Select a recipe below to view it.</p>
+
+        <h3>Categories</h3>
+        <div class="categories">
+            <a href="#pancakes">Breakfast</a>
+            <a href="#cake">Desserts</a>
+            <a href="#spaghetti">Lunch</a>
+            <a href="#friedrice">Dinner</a>
+            <a href="#friedrice">Drinks</a>
+        </div>
+
+        <h3>Available Recipes</h3>
+        <div class="recipe-list">
+            <a href="#pancakes">🥞 Pancakes</a>
+            <a href="#toast">🍞 French Toast</a>
+            <a href="#cake">🍫 Chocolate Cake</a>
+            <a href="#cheesecake">🍓 Strawberry Cheesecake</a>
+            <a href="#spaghetti">🍝 Spaghetti</a>
+            <a href="#friedrice">🍚 Fried Rice</a>
+        </div>
+    </section>
+
+</main>
+
+<section class="recipes">
+
+    <article class="recipe-card" id="pancakes">
+        <h2>🥞 Pancakes</h2>
+        <p>Category: Breakfast</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>1 cup flour</li>
+            <li>1 egg</li>
+            <li>3/4 cup milk</li>
+            <li>2 tbsp sugar</li>
+            <li>1 tsp baking powder</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Mix the ingredients together. Pour the batter into a heated pan. Cook both sides until golden brown.</p>
+    </article>
+
+    <article class="recipe-card" id="toast">
+        <h2>🍞 French Toast</h2>
+        <p>Category: Breakfast</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>4 slices of bread</li>
+            <li>2 eggs</li>
+            <li>1/2 cup milk</li>
+            <li>1 tbsp sugar</li>
+            <li>Butter</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Mix eggs, milk and sugar. Dip bread into the mixture and cook in a buttered pan until golden.</p>
+    </article>
+
+    <article class="recipe-card" id="cake">
+        <h2>🍫 Chocolate Cake</h2>
+        <p>Category: Dessert</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>1 cup flour</li>
+            <li>1/2 cup cocoa powder</li>
+            <li>1 cup sugar</li>
+            <li>2 eggs</li>
+            <li>1/2 cup milk</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Mix all ingredients together. Pour into a cake pan and bake at 180°C until cooked.</p>
+    </article>
+
+    <article class="recipe-card" id="cheesecake">
+        <h2>🍓 Strawberry Cheesecake</h2>
+        <p>Category: Dessert</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>Crushed biscuits</li>
+            <li>Butter</li>
+            <li>Cream cheese</li>
+            <li>Sugar</li>
+            <li>Strawberries</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Mix biscuits with butter for the base. Add the cream cheese mixture and decorate with strawberries. Chill before serving.</p>
+    </article>
+
+    <article class="recipe-card" id="spaghetti">
+        <h2>🍝 Spaghetti</h2>
+        <p>Category: Lunch</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>Spaghetti noodles</li>
+            <li>Ground meat</li>
+            <li>Tomato sauce</li>
+            <li>Garlic and onion</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Boil the noodles until soft. Sauté garlic, onion and ground meat, then add the tomato sauce and simmer. Pour the sauce over the noodles.</p>
+    </article>
+
+    <article class="recipe-card" id="friedrice">
+        <h2>🍚 Fried Rice</h2>
+        <p>Category: Dinner</p>
+        <h3>Ingredients</h3>
+        <ul>
+            <li>Cooked rice</li>
+            <li>Eggs</li>
+            <li>Garlic</li>
+            <li>Soy sauce</li>
+            <li>Cooking oil</li>
+        </ul>
+        <h3>Instructions</h3>
+        <p>Fry the garlic in oil, add the rice and soy sauce, then stir in scrambled eggs. Cook until hot and serve.</p>
+    </article>
+
+</section>
+
+<footer>Made with love 🍰</footer>
+
+</body>
+</html>
